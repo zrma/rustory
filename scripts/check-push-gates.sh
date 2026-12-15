@@ -186,7 +186,9 @@ elif [[ "$ALLOW_MISSING_WORK_ID" -ne 1 ]]; then
   else
     discover_status=$?
     if [[ "$discover_status" -eq 2 ]]; then
-      warn "no '$TODO_WORKSPACE_GLOB' directory found. continue without --work-id and skip todo readiness checks."
+      if ! todo_workspace_verified_empty "$ROOT"; then
+        warn "no '$TODO_WORKSPACE_GLOB' directory found. continue without --work-id and skip todo readiness checks."
+      fi
     elif [[ "$discover_status" -eq 3 ]]; then
       warn "multiple '$TODO_WORKSPACE_GLOB' directories found. continue without --work-id and run readiness for all."
       while IFS= read -r todo_dir; do
@@ -254,7 +256,7 @@ else
     TODO_DIRS+=("$todo_dir")
   done < <(todo_workspace_find_dirs "$ROOT")
   if [[ "${#TODO_DIRS[@]}" -eq 0 ]]; then
-    warn "no todo directory found. skip todo readiness checks."
+    safe_run "scripts/check-todo-closure.sh"
   else
     for todo_dir in "${TODO_DIRS[@]}"; do
       printf -v todo_cmd 'scripts/check-todo-readiness.sh %q' "${todo_dir#$ROOT/}"
@@ -286,7 +288,7 @@ else
     TODO_DIRS_FOR_OPEN_Q+=("$todo_dir")
   done < <(todo_workspace_find_dirs "$ROOT")
   if [[ "${#TODO_DIRS_FOR_OPEN_Q[@]}" -eq 0 ]]; then
-    warn "no todo directory found. skip open-questions checks."
+    safe_run "scripts/check-open-questions-schema.sh --require-closed"
   else
     for todo_dir in "${TODO_DIRS_FOR_OPEN_Q[@]}"; do
       todo_open_q_rel="${todo_dir#$ROOT/}/open-questions.md"

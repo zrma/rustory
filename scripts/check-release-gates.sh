@@ -197,7 +197,9 @@ elif [[ "$ALLOW_MISSING_WORK_ID" -ne 1 ]]; then
     ok "auto-detected --work-id=$WORK_ID"
   else
     discover_status=$?
-    if [[ "$discover_status" -eq 2 ]]; then
+    if [[ "$discover_status" -eq 2 ]] && todo_workspace_verified_empty "$ROOT"; then
+      ok "No active todo workspaces in the checked-out revision"
+    elif [[ "$discover_status" -eq 2 ]]; then
       closed_work_id_output=""
       closed_work_id_status=0
       if closed_work_id_output="$(todo_workspace_discover_closed_work_id "$ROOT" auto)"; then
@@ -281,7 +283,11 @@ else
     if [[ "$ALLOW_MISSING_WORK_ID" -eq 1 ]]; then
       warn "no todo directory found. skip todo readiness due --allow-missing-work-id override"
     else
-      fail "no todo directory found. release gates require todo readiness checks unless --allow-missing-work-id is used."
+      if todo_workspace_verified_empty "$ROOT"; then
+        safe_run "scripts/check-todo-closure.sh"
+      else
+        fail "no todo directory found. release gates require todo readiness checks unless --allow-missing-work-id is used."
+      fi
     fi
   else
     for todo_dir in "${TODO_DIRS[@]}"; do
@@ -317,7 +323,7 @@ else
     TODO_DIRS_FOR_OPEN_Q+=("$todo_dir")
   done < <(todo_workspace_find_dirs "$ROOT")
   if [[ "${#TODO_DIRS_FOR_OPEN_Q[@]}" -eq 0 ]]; then
-    warn "no todo directory found. skip open-questions checks."
+    safe_run "scripts/check-open-questions-schema.sh --require-closed"
   else
     for todo_dir in "${TODO_DIRS_FOR_OPEN_Q[@]}"; do
       todo_open_q_rel="${todo_dir#$ROOT/}/open-questions.md"

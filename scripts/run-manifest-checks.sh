@@ -267,7 +267,11 @@ if (( fail_count > 0 )); then
   exit 1
 fi
 
-if [[ "$MODE" == "full" && "${#WORK_IDS[@]}" -eq 0 && "$ALLOW_MISSING_WORK_ID" -ne 1 ]]; then
+EMPTY_ACTIVE=0
+if [[ -z "$WORK_ID" ]] && todo_workspace_verified_empty "$ROOT"; then
+  EMPTY_ACTIVE=1
+fi
+if [[ "$MODE" == "full" && "${#WORK_IDS[@]}" -eq 0 && "$ALLOW_MISSING_WORK_ID" -ne 1 && "$EMPTY_ACTIVE" -ne 1 ]]; then
   for raw in "${CHECKS[@]}"; do
     source="${raw%%$'\t'*}"
     if [[ "$source" == "$raw" ]]; then
@@ -316,7 +320,9 @@ for raw in "${CHECKS[@]}"; do
 
   if [[ "$cmd" == *"<work-id>"* ]]; then
     if [[ "${#WORK_IDS[@]}" -eq 0 ]]; then
-      if [[ "$MODE" == "full" && "$ALLOW_MISSING_WORK_ID" -ne 1 ]]; then
+      if [[ "$EMPTY_ACTIVE" -eq 1 ]]; then
+        ok "No active workspace for: $cmd"
+      elif [[ "$MODE" == "full" && "$ALLOW_MISSING_WORK_ID" -ne 1 ]]; then
         fail "missing work-id context for manifest check with <work-id>: $cmd (pass --work-id or create '$TODO_WORKSPACE_GLOB')"
       else
         warn "skip check without todo workspace for <work-id> placeholder: $cmd"

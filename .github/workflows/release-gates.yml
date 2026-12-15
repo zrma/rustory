@@ -41,7 +41,13 @@ jobs:
           components: rustfmt, clippy
 
       - name: Rust cache
-        uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: ${{ runner.os }}-${{ runner.arch }}-cargo-${{ hashFiles('**/Cargo.lock') }}
 
       - name: Setup Python
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
@@ -78,11 +84,6 @@ jobs:
           scripts/check-lessons-log-enforcement.sh --range "$RANGE"
 
       - name: Run release gates (full manifest mode)
-        shell: bash
-        run: |
-          set -euo pipefail
-          if compgen -G 'docs/todo-*' >/dev/null; then
-            scripts/check-release-gates.sh --manifest-mode full
-          else
-            ALLOW_MISSING_WORK_ID_IN_CI=1 scripts/check-release-gates.sh --manifest-mode full --allow-missing-work-id
-          fi
+        env:
+          RUSTORY_CHECK_ALL_ACTIVE: "1"
+        run: scripts/check-release-gates.sh --manifest-mode full

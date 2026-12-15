@@ -560,6 +560,9 @@ setup_multi_todo_workspaces() {
   multi_todo_dir_b="$ROOT/$(todo_workspace_rel_for_work_id "$multi_todo_work_id_b")"
 
   mkdir -p "$multi_todo_dir_a" "$multi_todo_dir_b"
+  if GITHUB_ACTIONS=true RUSTORY_CHECK_ALL_ACTIVE=1 todo_workspace_verified_empty "$ROOT"; then
+    fail "Existing todo workspaces must always be checked"
+  fi
 
   for todo_dir in "$multi_todo_dir_a" "$multi_todo_dir_b"; do
     cat > "$todo_dir/open-questions.md" <<'EOF'

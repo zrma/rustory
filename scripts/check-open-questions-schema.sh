@@ -186,7 +186,11 @@ else
 fi
 
 if (( ${#targets[@]} == 0 )); then
-  warn "no open-questions.md target found"
+  if compgen -G "$ROOT/docs/todo-*" >/dev/null; then
+    fail "Active todo workspace without open-questions.md"
+    exit 1
+  fi
+  ok "No active questions or todo workspaces"
   exit 0
 fi
 

@@ -48,7 +48,12 @@ else
 fi
 
 if [[ ! -f "$ROOT/.gitmodules" ]]; then
-  warn ".gitmodules not found. skip submodule-specific preflight checks."
+  entries="$(git -C "$ROOT" ls-files --stage)"
+  if grep -q '^160000 ' <<< "$entries"; then
+    fail "Git links exist without .gitmodules"
+  else
+    ok "No registered submodules"
+  fi
 fi
 
 submodule_count=0

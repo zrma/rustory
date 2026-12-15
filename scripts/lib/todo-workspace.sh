@@ -241,3 +241,14 @@ todo_workspace_has_deleted_work_id() {
   todo_workspace_collect_deleted_work_ids "$root" "$include_head_range" \
     | grep -Fqx -- "$work_id"
 }
+
+# CI에서 전체 활성 작업을 검사할 때만 빈 목록을 허용한다.
+# 추적 중인 작업의 누락이나 파일로 위장한 경로는 빈 목록이 아니다.
+todo_workspace_verified_empty() {
+  local root="$1" tracked
+  [[ "${GITHUB_ACTIONS:-}" == true && "${RUSTORY_CHECK_ALL_ACTIVE:-}" == 1 ]] || return 1
+  [[ -d "$root/docs" && "$TODO_WORKSPACE_GLOB" == 'docs/todo-*' ]] || return 1
+  if compgen -G "$root/$TODO_WORKSPACE_GLOB" >/dev/null; then return 1; fi
+  tracked="$(git -C "$root" ls-tree -r --name-only HEAD -- docs)" || return 1
+  [[ -n "$tracked" ]] && ! grep -q '^docs/todo-' <<< "$tracked"
+}

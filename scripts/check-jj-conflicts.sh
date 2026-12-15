@@ -112,7 +112,17 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ ! -d "$ROOT/.jj" ]]; then
-  warn "root is not a jj repository (.jj missing). skip conflict check."
+  if [[ -e "$ROOT/.git" ]]; then
+    unmerged="$(git -C "$ROOT" ls-files --unmerged)"
+    if [[ -n "$unmerged" ]]; then
+      fail "Git index contains unresolved conflicts"
+      exit 1
+    fi
+    git -C "$ROOT" diff --check HEAD --
+    ok "Git index and working tree conflict checks passed"
+  else
+    warn "root is not a jj repository (.jj missing). skip conflict check."
+  fi
   exit 0
 fi
 
