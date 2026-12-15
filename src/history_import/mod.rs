@@ -25,7 +25,7 @@ pub const IMPORT_SOURCE_HELP: &str = "History source format to import: bash or z
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HistoryRecord {
-    // 0-based index among "command records" in the source file.
+    // 가져오기 ID에 쓰는 원본 위치. Zsh는 빈 행을 제외한 첫 물리 행의 위치를 쓴다.
     pub source_index: u64,
     pub ts_unix: Option<i64>,
     pub duration_ms: i64,
@@ -222,43 +222,50 @@ pub fn parse_history(shell: HistoryShell, content: &str) -> Vec<HistoryRecord> {
     }
 }
 
+fn zsh_extended_fields(line: &str) -> Option<(i64, i64, &str)> {
+    let (meta, cmd) = line.strip_prefix(": ")?.split_once(';')?;
+    let (epoch, duration) = meta.split_once(':')?;
+    Some((epoch.parse().ok()?, duration.parse().ok()?, cmd))
+}
+
 pub fn parse_zsh_history(content: &str) -> Vec<HistoryRecord> {
-    // zsh extended history format (when EXTENDED_HISTORY is enabled):
-    //   : <epoch>:<duration>;command
-    // If a line doesn't match the format, we treat it as "command without timestamp".
     let mut out = Vec::new();
-    let mut cmd_index: u64 = 0;
-    for raw in content.lines() {
-        let line = raw.trim_end();
-        if line.is_empty() {
+    let mut lines = content.lines();
+    let mut source_index = 0;
+    while let Some(line) = lines.next() {
+        if line.trim_end().is_empty() {
             continue;
         }
 
-        let mut ts_unix: Option<i64> = None;
-        let mut duration_ms: i64 = 0;
-        let mut cmd = line.to_string();
-
-        // Fast-path parse of ": <epoch>:<duration>;cmd"
-        if let Some(rest) = line.strip_prefix(": ")
-            && let Some((meta, after)) = rest.split_once(';')
-            && let Some((ts_s, dur_s)) = meta.split_once(':')
-        {
-            if let Ok(ts) = ts_s.parse::<i64>() {
-                ts_unix = Some(ts);
+        let (ts_unix, duration_ms, first) = match zsh_extended_fields(line) {
+            Some((ts, seconds, cmd)) => (Some(ts), seconds.saturating_mul(1000), cmd),
+            None => (
+                None,
+                0,
+                line.strip_prefix("\\:").map_or(line, |_| &line[1..]),
+            ),
+        };
+        let mut cmd = first.to_owned();
+        // 기존 가져오기와 같은 물리 행 기준으로 후속 명령의 ID를 유지한다.
+        let start = source_index;
+        source_index += 1;
+        // Zsh는 실제 개행 앞에 역슬래시를 붙이고, 끝의 리터럴 역슬래시 뒤에는 공백을 둔다.
+        while cmd.ends_with('\\') {
+            let Some(next) = lines.next() else { break };
+            cmd.pop();
+            cmd.push('\n');
+            cmd.push_str(next);
+            if !next.trim_end().is_empty() {
+                source_index += 1;
             }
-            if let Ok(dur) = dur_s.parse::<i64>() {
-                duration_ms = dur.saturating_mul(1000);
-            }
-            cmd = after.to_string();
         }
-
+        cmd.truncate(cmd.trim_end().len());
         out.push(HistoryRecord {
-            source_index: cmd_index,
+            source_index: start,
             ts_unix,
             duration_ms,
             cmd,
         });
-        cmd_index += 1;
     }
     out
 }
@@ -460,6 +467,55 @@ mod tests {
                 },
             ]
         );
+    }
+
+    #[test]
+    fn zsh_preserves_plain_commands_and_continuations() {
+        let got = parse_zsh_history(
+            ": text:1;echo a\n: 123:x;echo b\n\\: 123:1;echo c\n: 123:2;echo d\\\n: 456:0;echo e\necho f\\ \necho g\\",
+        );
+        assert_eq!(got.len(), 6);
+        for (record, cmd) in got
+            .iter()
+            .zip([": text:1;echo a", ": 123:x;echo b", ": 123:1;echo c"])
+        {
+            assert_eq!(record.cmd, cmd);
+            assert_eq!(record.ts_unix, None);
+            assert_eq!(record.duration_ms, 0);
+        }
+        assert_eq!(got[3].cmd, "echo d\n: 456:0;echo e");
+        assert_eq!(got[3].ts_unix, Some(123));
+        assert_eq!(got[3].duration_ms, 2000);
+        assert_eq!(got[4].source_index, 5);
+        assert_eq!(got[4].cmd, "echo f\\");
+        assert_eq!(got[5].cmd, "echo g\\");
+    }
+
+    #[test]
+    fn zsh_import_filters_and_limits_whole_commands() {
+        let store = LocalStore::open(":memory:").unwrap();
+        let ignore = regex::Regex::new("^private").unwrap();
+        let import = || {
+            import_into_store(
+                &store,
+                ImportRequest {
+                    shell: HistoryShell::Zsh,
+                    content: "older\nprivate\\\nfragment\necho a\\\necho b\n",
+                    limit: Some(2),
+                    user_id: "u1",
+                    device_id: "d1",
+                    hostname: "host",
+                    ignore_regex: Some(&ignore),
+                },
+            )
+            .unwrap()
+        };
+        let stats = import();
+        assert_eq!((stats.received, stats.skipped, stats.inserted), (2, 1, 1));
+        assert_eq!(import().ignored, 1);
+        let entries = store.list_recent(10).unwrap();
+        assert_eq!(entries.len(), 1);
+        assert_eq!(entries[0].cmd, "echo a\necho b");
     }
 
     #[test]

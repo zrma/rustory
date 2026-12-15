@@ -134,6 +134,9 @@ rr import --shell atuin
 - 다른 파일을 지정: `rr import --shell zsh --path /path/to/file`
 - 마지막 N개만: `rr import --shell zsh --limit 100000`
 
+Zsh 이력에서 역슬래시로 연결된 여러 줄은 한 명령으로 센다. `--limit`으로 마지막 N개 명령을 고른 뒤 각 명령 전체에 제외 규칙을 적용한다.
+이전 버전이 여러 줄을 따로 저장했다면 다시 가져와도 기존 조각은 남는다. 원래 명령은 별도 항목으로 추가될 수 있다.
+
 import는 `RUSTORY_RECORD_IGNORE_REGEX` / `record_ignore_regex`를 존중한다.
 Hishtory 또는 Atuin에서 Rustory P2P grid로 점진 이관하려면 각각 `docs/hishtory-migration.md`, `docs/atuin-migration.md`를 먼저 확인한다.
 
