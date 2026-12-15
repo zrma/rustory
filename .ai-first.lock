@@ -1,16 +1,16 @@
 {
   "framework": {
-    "digest": "e4052f7c19e003be6eb5a9e4ed8641dc36083b580bc92400381d956bad6c5feb",
-    "source_commit": "d841db3236c3b03c9670d562d87777e93d4274fa",
+    "digest": "05cf9f7bee358177dba22c766691b42b545cd0e24c54acf090aa74c18dfd15f6",
+    "source_commit": "2e4e603217104cf11a213c436e9d7d82ba97717f",
     "source_kind": "release",
-    "source_revision": "v1.10.3",
-    "version": "1.10.3"
+    "source_revision": "v1.10.4",
+    "version": "1.10.4"
   },
   "framework_inputs": {
     "framework/core/AGENTS.md": "2dd6a0393e8d6dd0008b778157b7a33c7409d115cada23988406fc6e705eb6a6",
     "framework/core/agent-harness.md": "e8b5719d2349b059250f1865428b1195ac7c4d410a1863fc00414807b54786a7",
-    "framework/profiles/openai-agent-guidance/AGENTS.md": "08250230b632f0cef71d59ba48a868b0618e3dd486e3c890e5a34e25a290985f",
-    "framework/profiles/openai-agent-guidance/agent-harness.md": "283e6ad4fbd840642b771d364349ccd26bbefe7499d1ebf45207b68759714442",
+    "framework/profiles/openai-agent-guidance/AGENTS.md": "240f5e2243261af4d8d81f4780b24c6825429b3ef3847a7784dfcb6d99443d74",
+    "framework/profiles/openai-agent-guidance/agent-harness.md": "aaba92eeac0cbbaa8ea70ac4d2f68df90a2cdc5e851a60ddba694d8e4959537f",
     "framework/profiles/public-repository/AGENTS.md": "b07ac20c9e1611c7e98c5978ec385ca0560363c4b3f55f0a84399791aee7c917",
     "framework/profiles/public-repository/agent-harness.md": "4704a09b288b0afb5527c983f52b9ee28b4077c1876fb02c38b43b588b88afd9",
     "framework/profiles/vcs-closeout/AGENTS.md": "4f7bd93fd1bb77c51c31522c021ed255d429a106dcd0868a3afa75babb3635ff",
@@ -18,7 +18,7 @@
     "framework/profiles/vcs-jj/AGENTS.md": "2b36df706aa850d0df74c0823ef881b12160f788e6414f136a36fe4126cbe613",
     "framework/profiles/vcs-jj/agent-harness.md": "989884c51bd4f0114de461eaa2cd9927c64c7890ebc1ea7938ee5c6f74137ef7",
     "framework/standalone/check.py": "37e126f57b6be940546e8ca306ae55d572d76717cf9ccfaa9c1148a9526f7403",
-    "src/ai_first/__init__.py": "127e20f3547134eef7c5b65aaaa18dc63a9ac487377ea7e0dc532acd5d0dc209",
+    "src/ai_first/__init__.py": "7fd59076313f97624e7af0b44e185011d99a66fb4abe68c8133d5fdc9e9aa458",
     "src/ai_first/__main__.py": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
     "src/ai_first/cli.py": "8ca4a197d802ef6c557a8bfad27994e6f4cdc089cc385e0d3ce2f793b94d762c",
     "src/ai_first/config.py": "429dd098fa823c64c0dc8cba48378efa8e6f1a7788fd3bdc34cf0e6da82f99aa",
@@ -31,8 +31,8 @@
   "outputs": {
     ".ai-first/check.py": "37e126f57b6be940546e8ca306ae55d572d76717cf9ccfaa9c1148a9526f7403",
     ".ai-first/vcs.py": "b325ad909e3ac888a3a1bb73c2f1711a32d1f1b1a5abd3d27eca7ee58f43b8ef",
-    "AGENTS.md": "9dea27b0519adb82d7b0d378640e2a99918b488e6d7371396e68cfaafe10c2a7",
-    "docs/agent-harness.md": "5b76b77af46cfab1f0c49aab1826f410de082806a407264be80857ab3404b78d"
+    "AGENTS.md": "8d3551301f29c1da44d76fea458762f85a1857aba06a32bd483f35aad3dac14e",
+    "docs/agent-harness.md": "626908483916869b70e3d087b1d2652073af052f3b249ba00fa8a13699fd995a"
   },
   "profiles": [
     "vcs-jj",
@@ -41,7 +41,7 @@
     "vcs-closeout"
   ],
   "repository_inputs": {
-    ".ai-first.toml": "e1622c2242bd37148120021bbb9a275cece4990083823c59535c320bcb762b42",
+    ".ai-first.toml": "74e4382fe5ed28d58fd76a656f73ec05611adbdadce9c7b4e7be443afe32571e",
     ".ai-first/overlays/agents-first-read.md": "b92f66236899eaa6d705a62137b16910035bd98ef3a2a71b1cf56d1b9a1435f7",
     ".ai-first/overlays/agents-project.md": "a951d8556b8814b029f3cc60c98142f902e7872166a00b0ecb6a127a08eb14a0",
     ".ai-first/overlays/harness-project.md": "dc87e2b55862c6d8cf3ac6b009f872df0c20c283a080767c07378db244c51e07"
