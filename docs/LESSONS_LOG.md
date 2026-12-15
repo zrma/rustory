@@ -13,6 +13,8 @@
 
 | Date | Trigger | Lesson | Applied Change | Verification |
 | --- | --- | --- | --- | --- |
+| 2026-12-15 | P2P 스모크에서 빌드 실패 시 상위 임시 폴더 삭제 재현 (`todo-zsh-history`) | 정리 대상의 소유권을 확보한 뒤 종료 처리를 등록한다. | `scripts/smoke_p2p_local.sh`에서 작업 폴더 생성과 자식 PID 초기화 후 종료 처리를 등록했다. | 격리한 임시 폴더에서 빌드 실패와 정상 종료 시 상위 파일 보존을 확인한다. |
+| 2026-12-15 | Zsh 이력 가져오기에서 명령 분할과 앞부분 유실 발견 (`todo-zsh-history`) | 개수 제한과 제외 규칙을 적용하기 전에 명령 경계를 복원하고, 메타데이터 전체를 해석할 수 있을 때만 접두사를 제거한다. | `src/history_import/mod.rs`에서 후속 명령의 원본 위치를 유지하며 여러 줄을 결합했다. 재가져오기 동작은 `docs/quickstart.md`에 설명한다. | Zsh 파서, 필터, 제한, 중복 처리 회귀 테스트와 임시 DB 가져오기로 확인한다. |
 | 2026-12-15 | AI-first 지침 갱신 (`todo-ai-first-astra-guidance`) | 완료한 작업의 교훈에 작업 ID를 남기고 출고 절차와 문서 검토 기한을 함께 점검한다. | 서명된 v1.10.4의 GPT-6.3 Astra 지침을 반영하고 기존 프로필과 제품 설정을 유지했다. | 원본 생성 검사, standalone 검사, 작업 종료 및 문서 검토일 검사, 전체 출고 검사로 확인한다. |
 | 2026-11-18 | AI-first 갱신 (`todo-ai-first-update-verification`) | 고정한 원본의 생성 검사와 소비 저장소의 독립 검사가 확인하는 범위를 각각 기록한다. | v1.10.3 pin과 추적 생성물을 갱신했다. | framework check, standalone 검사와 native 출고 gate. |
 | 2026-10-19 | `todo-local-vcs-flow` 및 `todo-local-vcs-hook-guard`의 로컬 agent 작업 연결 | 종료 명령만 두면 시작 상태와 새 사본의 소유권을 놓칠 수 있다. 같은 private 세션으로 시작·선형 통합·사본 회수 후 마감을 연결하고 package prepare가 바꾼 공유 Git hook의 임시 경로 참조도 제거해야 한다. | native start/finalize adapter, empty WC 검증과 로컬 VCS runtime을 연결하고 공통 CI 후보 binding을 제거했다. 운영 계약은 `docs/CHANGE_CONTROL.md`, hook guard 기준은 `2d8d4ab699442c6497aeeb4e59aa71637b4e45e6:docs/todo-local-vcs-hook-guard/spec.md`, 원래 기준은 `d9498a94045a56e318891400225c87c040d1aa41:docs/todo-local-vcs-flow/spec.md`가 소유하며 완료 packet은 제거한다. | real jj/Git lifecycle 회귀 및 full native gate로 검증한다. 원격 SHA·사본 회수는 출고 단계에서 별도 확인하며 장기 행동 개선 효과는 미측정이다. |

@@ -791,6 +791,20 @@ expect_fail_cmd "scripts/start-work.sh --work-id"
 expect_fail_cmd "scripts/finalize-and-push.sh --message"
 
 ensure_tmp_root
+# 빌드 전 실패해도 호출자의 임시 폴더를 정리하면 안 된다.
+mkdir -p "$tmp_root/bin" "$tmp_root/caller"
+touch "$tmp_root/caller/keep"
+printf '#!/bin/sh\nexit 42\n' > "$tmp_root/bin/cargo"
+chmod +x "$tmp_root/bin/cargo"
+smoke_status=0
+TMPDIR="$tmp_root/caller" PATH="$tmp_root/bin:$PATH" \
+  "$ROOT/scripts/smoke_p2p_local.sh" || smoke_status=$?
+if [[ "$smoke_status" == 42 && -f "$tmp_root/caller/keep" ]]; then
+  ok "P2P smoke preserves caller temporary files on early failure"
+else
+  fail "P2P smoke early failure did not preserve caller files or exit status"
+fi
+
 glibc_ok_fixture="$tmp_root/glibc-ok.bin"
 glibc_new_fixture="$tmp_root/glibc-new.bin"
 printf 'ELF fixture GLIBC_2.17\n' > "$glibc_ok_fixture"

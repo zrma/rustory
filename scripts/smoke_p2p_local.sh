@@ -43,9 +43,8 @@ cleanup() {
   if [[ -n "${P2P_C_PID:-}" ]]; then kill "$P2P_C_PID" 2>/dev/null; fi
   if [[ -n "${RELAY_PID:-}" ]]; then kill "$RELAY_PID" 2>/dev/null; fi
   if [[ -n "${TRACKER_PID:-}" ]]; then kill "$TRACKER_PID" 2>/dev/null; fi
-  if [[ -n "${TMPDIR:-}" ]]; then rm -rf "$TMPDIR" 2>/dev/null; fi
+  if [[ -n "${TMPDIR:-}" ]]; then rm -rf -- "$TMPDIR" 2>/dev/null; fi
 }
-trap cleanup EXIT
 
 echo "[1/6] verify failed-peer isolation regression"
 cargo test --quiet p2p_peer_failure_does_not_block_later_healthy_peer
@@ -54,6 +53,13 @@ echo "[2/6] build rr"
 cargo build --bin rr >/dev/null
 
 TMPDIR="$(mktemp -d "${TMPDIR:-/tmp}/rustory-smoke.XXXXXX")"
+# 이 스크립트가 만든 디렉터리와 자식 프로세스만 정리한다.
+P2P_A_PID=""
+P2P_B_PID=""
+P2P_C_PID=""
+RELAY_PID=""
+TRACKER_PID=""
+trap cleanup EXIT
 SMOKE_HOME="$TMPDIR/home"
 mkdir -p "$SMOKE_HOME"
 export HOME="$SMOKE_HOME"
