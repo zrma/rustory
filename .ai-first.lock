@@ -1,10 +1,10 @@
 {
   "framework": {
-    "digest": "05cf9f7bee358177dba22c766691b42b545cd0e24c54acf090aa74c18dfd15f6",
-    "source_commit": "2e4e603217104cf11a213c436e9d7d82ba97717f",
+    "digest": "ef142dfeeebd31228ffc92bb5355a5423cf6c9c2e96e6f7c51984302bf8fa80e",
+    "source_commit": "2ab6fc802d3df8c0225ca921a0999cb7be10ae87",
     "source_kind": "release",
-    "source_revision": "v1.10.4",
-    "version": "1.10.4"
+    "source_revision": "v1.10.5",
+    "version": "1.10.5"
   },
   "framework_inputs": {
     "framework/core/AGENTS.md": "2dd6a0393e8d6dd0008b778157b7a33c7409d115cada23988406fc6e705eb6a6",
@@ -18,7 +18,7 @@
     "framework/profiles/vcs-jj/AGENTS.md": "2b36df706aa850d0df74c0823ef881b12160f788e6414f136a36fe4126cbe613",
     "framework/profiles/vcs-jj/agent-harness.md": "989884c51bd4f0114de461eaa2cd9927c64c7890ebc1ea7938ee5c6f74137ef7",
     "framework/standalone/check.py": "37e126f57b6be940546e8ca306ae55d572d76717cf9ccfaa9c1148a9526f7403",
-    "src/ai_first/__init__.py": "7fd59076313f97624e7af0b44e185011d99a66fb4abe68c8133d5fdc9e9aa458",
+    "src/ai_first/__init__.py": "d134cafc90548ee3be42cfb876283c69446284a314bb0eec9e4f378729bb6531",
     "src/ai_first/__main__.py": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
     "src/ai_first/cli.py": "8ca4a197d802ef6c557a8bfad27994e6f4cdc089cc385e0d3ce2f793b94d762c",
     "src/ai_first/config.py": "429dd098fa823c64c0dc8cba48378efa8e6f1a7788fd3bdc34cf0e6da82f99aa",
@@ -31,8 +31,8 @@
   "outputs": {
     ".ai-first/check.py": "37e126f57b6be940546e8ca306ae55d572d76717cf9ccfaa9c1148a9526f7403",
     ".ai-first/vcs.py": "b325ad909e3ac888a3a1bb73c2f1711a32d1f1b1a5abd3d27eca7ee58f43b8ef",
-    "AGENTS.md": "8d3551301f29c1da44d76fea458762f85a1857aba06a32bd483f35aad3dac14e",
-    "docs/agent-harness.md": "626908483916869b70e3d087b1d2652073af052f3b249ba00fa8a13699fd995a"
+    "AGENTS.md": "fc2c87965f6dabda30e95805bfae205e4a03a04020c046de269ee1e61012d2ac",
+    "docs/agent-harness.md": "d6c4a2a67638f58f2f2adfebfd7380489939db1614afc51657805859a074cb1b"
   },
   "profiles": [
     "vcs-jj",
@@ -41,7 +41,7 @@
     "vcs-closeout"
   ],
   "repository_inputs": {
-    ".ai-first.toml": "74e4382fe5ed28d58fd76a656f73ec05611adbdadce9c7b4e7be443afe32571e",
+    ".ai-first.toml": "66a9903245c7edadcd752f5a7fda2f89d25f09517b2ccfb4536bd94576c9b808",
     ".ai-first/overlays/agents-first-read.md": "b92f66236899eaa6d705a62137b16910035bd98ef3a2a71b1cf56d1b9a1435f7",
     ".ai-first/overlays/agents-project.md": "a951d8556b8814b029f3cc60c98142f902e7872166a00b0ecb6a127a08eb14a0",
     ".ai-first/overlays/harness-project.md": "dc87e2b55862c6d8cf3ac6b009f872df0c20c283a080767c07378db244c51e07"
