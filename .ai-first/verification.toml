@@ -1,0 +1,7 @@
+schema_version = 1
+
+[[checks]]
+id = "native-check"
+argv = ["scripts/check.sh"]
+coverage = ["Rust 작업 공간·설치 테스트·로컬 P2P 스모크. Docker 인수 검사와 별도 비밀정보 검사 제외"]
+timeout_seconds = 1800
