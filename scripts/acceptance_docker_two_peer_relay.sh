@@ -39,6 +39,7 @@ TRACKER_PORT="${RUSTORY_ACCEPTANCE_TRACKER_PORT:-$(pick_port)}"
 TRACKER_URL="http://127.0.0.1:${TRACKER_PORT}"
 USER_ID="${RUSTORY_ACCEPTANCE_USER_ID:-acceptance}"
 
+ACCEPTANCE_LABEL="rustory.acceptance.two-peer-relay=$PROJECT"
 NET_A="${PROJECT}-a-net"
 NET_B="${PROJECT}-b-net"
 TRACKER="${PROJECT}-tracker"
@@ -47,8 +48,15 @@ PEER_A="${PROJECT}-peer-a"
 PEER_B="${PROJECT}-peer-b"
 
 cleanup_names() {
-  set +e
-  docker rm -f "$PEER_A" "$PEER_B" "$RELAY" "$TRACKER" >/dev/null 2>&1 || true
+  local ids
+  # 중지된 peer에서 SQLite 스냅샷을 복사한 뒤 테스트 소유 컨테이너만 회수한다.
+  ids="$(docker ps -aq --no-trunc --filter "label=$ACCEPTANCE_LABEL")" || return 1
+  if [[ -n "$ids" ]]; then
+    local id
+    while IFS= read -r id; do
+      docker rm -fv "$id" >/dev/null
+    done <<<"$ids"
+  fi
   docker network rm "$NET_A" "$NET_B" >/dev/null 2>&1 || true
 }
 
@@ -90,7 +98,7 @@ wait_log_contains() {
   local label="$3"
 
   for _ in $(seq 1 300); do
-    if docker logs "$container" 2>&1 | grep -Fq "$pattern"; then
+    if docker logs "$container" 2>&1 | grep -F "$pattern" >/dev/null; then
       return 0
     fi
     sleep 0.1
@@ -120,7 +128,7 @@ start_peer() {
   local device="$2"
   local network="$3"
 
-  docker run -d \
+  docker run -d --label "$ACCEPTANCE_LABEL" \
     --name "$container" \
     --network "$network" \
     --network-alias "$device" \
@@ -198,7 +206,7 @@ docker network create "$NET_A" >/dev/null
 docker network create "$NET_B" >/dev/null
 
 echo "[4/11] start tracker on both networks"
-docker run -d \
+docker run -d --label "$ACCEPTANCE_LABEL" \
   --name "$TRACKER" \
   --network "$NET_A" \
   --network-alias tracker \
@@ -229,7 +237,7 @@ if [[ "$TRACKER_READY" != "1" ]]; then
 fi
 
 echo "[5/11] start relay on both networks"
-docker run -d \
+docker run -d --label "$ACCEPTANCE_LABEL" \
   --name "$RELAY" \
   --network "$NET_A" \
   --network-alias relay \

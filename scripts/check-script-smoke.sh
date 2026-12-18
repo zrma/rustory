@@ -708,6 +708,36 @@ run_cmd "bash -n scripts/build-release-assets.sh"
 run_cmd "bash -n scripts/release-version.sh"
 run_cmd "bash -n scripts/smoke_p2p_local.sh"
 run_cmd "bash -n scripts/acceptance_docker_macos_linux.sh"
+run_cmd "bash -n scripts/acceptance_docker_two_peer_relay.sh"
+# 실제 Docker 없이 시작 중단 시 소유 범위와 종료 후 볼륨 정리를 검증한다.
+ensure_tmp_root
+relay_fixture="$tmp_root/relay-cleanup"
+mkdir -p "$relay_fixture/bin"
+cat >"$relay_fixture/bin/docker" <<'DOCKER'
+#!/usr/bin/env bash
+set -eu
+case "$1" in
+  ps)
+    [[ "$*" == "ps -aq --no-trunc --filter label=rustory.acceptance.two-peer-relay=smoke-relay" ]]
+    if [[ -f "$RELAY_FIXTURE/started" ]]; then
+      printf '%s\n' peer-a peer-b
+    fi
+    ;;
+  network) exit 0 ;;
+  build) touch "$RELAY_FIXTURE/started"; exit 23 ;;
+  rm) printf '%s\n' "$*" >>"$RELAY_FIXTURE/removed" ;;
+  *) exit 1 ;;
+esac
+DOCKER
+chmod +x "$relay_fixture/bin/docker"
+relay_status=0
+PATH="$relay_fixture/bin:$PATH" RELAY_FIXTURE="$relay_fixture" \
+  RUSTORY_ACCEPTANCE_KEEP=0 RUSTORY_ACCEPTANCE_PROJECT=smoke-relay \
+  RUSTORY_ACCEPTANCE_TRACKER_PORT=18850 RUSTORY_ACCEPTANCE_DIR="$relay_fixture/output" \
+  bash scripts/acceptance_docker_two_peer_relay.sh >/dev/null || relay_status=$?
+if [[ "$relay_status" != 23 ]] || ! printf '%s\n' 'rm -fv peer-a' 'rm -fv peer-b' | cmp -s - "$relay_fixture/removed"; then
+  fail "relay cleanup must remove only owned containers and their anonymous volumes"
+fi
 run_cmd "bash -n scripts/acceptance_device_retirement_vms.sh"
 run_cmd "scripts/release-version.sh --profile current --skip-upload --dry-run"
 setup_release_tree_fixture
