@@ -2,7 +2,7 @@
 
 - Audience: Rustory 유지보수자, LLM 에이전트
 - Owner: Rustory
-- Last Verified: 2026-11-17
+- Last Verified: 2026-12-18
 
 ## 목적
 
